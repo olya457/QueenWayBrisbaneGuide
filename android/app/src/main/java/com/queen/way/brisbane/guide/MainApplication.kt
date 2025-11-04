@@ -1,4 +1,4 @@
-package com.queenwaybrisbaneguide
+package com.queen.way.brisbane.guide
 
 import android.app.Application
 import com.facebook.react.PackageList
