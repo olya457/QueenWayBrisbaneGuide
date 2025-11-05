@@ -9,6 +9,7 @@ import {
   Easing,
   Share,
   FlatList,
+  ImageBackground,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
@@ -25,6 +26,7 @@ type Article = {
 
 const LOGO = require('../assets/logo.png');
 const ICON_SHARE = require('../assets/ic_share.png');
+const BACKGROUND_IMAGE = require('../assets/background.png');
 const IMG_BEST = require('../assets/blog_best_of_brisbane.png');
 const IMG_GREEN = require('../assets/blog_green_escape.png');
 const IMG_NIGHTS = require('../assets/blog_nights_lights.png');
@@ -135,24 +137,24 @@ const BlogScreen: React.FC<Props> = ({ navigation }) => {
       renderItem={({ item }) => <Card item={item} />}
       contentContainerStyle={styles.list}
       showsVerticalScrollIndicator={false}
-      style={{ opacity: fadeContent, transform: [{ translateY: slideContent }] as any }}
+      style={{ opacity: fadeContent, transform: [{ translateY: slideContent }] }}
     />
   );
 
   const Detail = () => {
-    const article = useMemo(() => active!, [active]);
+    const article = useMemo(() => active, [active]);
     return (
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
-        style={{ opacity: fadeContent, transform: [{ translateY: slideContent }] as any }}
+        style={{ opacity: fadeContent, transform: [{ translateY: slideContent }] }}
       >
-        <Image source={article.image} style={styles.hero} resizeMode="cover" />
+        <Image source={article!.image} style={styles.hero} resizeMode="cover" />
         <View style={styles.sheet}>
-          <Text style={styles.title}>{article.title}</Text>
-          <Text style={styles.text}>{article.text}</Text>
+          <Text style={styles.title}>{article!.title}</Text>
+          <Text style={styles.text}>{article!.text}</Text>
           <Pressable
             style={styles.shareBtn}
-            onPress={() => Share.share({ title: article.title, message: `${article.title}\n\n${article.text}` })}
+            onPress={() => Share.share({ title: article!.title, message: `${article!.title}\n\n${article!.text}` })}
           >
             <Image source={ICON_SHARE} style={styles.shareIconImg} resizeMode="contain" />
           </Pressable>
@@ -162,10 +164,12 @@ const BlogScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   return (
-    <View style={styles.container}>
-      <Header />
-      {active ? <Detail /> : <List />}
-    </View>
+    <ImageBackground source={BACKGROUND_IMAGE} style={styles.background} resizeMode="cover">
+      <View style={styles.overlay}>
+        <Header />
+        {active ? <Detail /> : <List />}
+      </View>
+    </ImageBackground>
   );
 };
 
@@ -174,7 +178,8 @@ export default BlogScreen;
 const RADIUS = 16;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0B1020' },
+  background: { flex: 1, width: '100%', height: '100%' },
+  overlay: { flex: 1, backgroundColor: 'rgba(11, 16, 32, 0.7)' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -212,7 +217,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS,
     overflow: 'hidden',
     marginTop: 14,
-    backgroundColor: '#2C323B',
+    backgroundColor: 'rgba(44, 50, 59, 0.7)',
     borderWidth: 1,
     borderColor: '#3F4A5E',
   },
@@ -222,7 +227,7 @@ const styles = StyleSheet.create({
     left: 12,
     right: 12,
     bottom: 12,
-    backgroundColor: 'rgba(0,0,0,0.35)',
+    backgroundColor: 'rgba(0,0,0,0.5)',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -241,7 +246,7 @@ const styles = StyleSheet.create({
   },
   arrowTxt: { color: '#1B1E23', fontSize: 20, fontWeight: '900', marginTop: -2 },
   hero: { width: '100%', height: 220, borderBottomLeftRadius: 16, borderBottomRightRadius: 16 },
-  sheet: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 },
+  sheet: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40, backgroundColor: 'rgba(11, 16, 32, 0.9)' },
   title: { color: '#fff', fontSize: 22, fontWeight: '800', marginBottom: 10 },
   text: { color: 'rgba(255,255,255,0.96)', lineHeight: 22, fontSize: 15 },
   shareBtn: {

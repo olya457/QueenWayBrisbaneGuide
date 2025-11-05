@@ -9,6 +9,7 @@ import {
   Animated,
   Easing,
   FlatList,
+  ImageBackground,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
@@ -19,6 +20,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'SavedPlacesMenu'>;
 type CategoryKey = 'CITY' | 'NATURE' | 'WILD';
 
 const LOGO = require('../assets/logo.png');
+const BACKGROUND_IMAGE = require('../assets/background.png');
 
 const CATEGORY_BY_ID: Record<string, CategoryKey> = {
   'queen-street-mall': 'CITY',
@@ -87,7 +89,7 @@ const SavedPlacesMenuScreen: React.FC<Props> = ({ navigation }) => {
 
   const places: Place[] = useMemo(() => {
     const filtered = ids.filter((id) => CATEGORY_BY_ID[id] === cat);
-    return filtered.map((id) => PLACE_DB[id]).filter(Boolean);
+    return filtered.map((id) => PLACE_DB[id]).filter(Boolean) as Place[];
   }, [ids, cat]);
 
   const onRemove = async (id: string) => {
@@ -158,26 +160,28 @@ const SavedPlacesMenuScreen: React.FC<Props> = ({ navigation }) => {
   );
 
   return (
-    <View style={styles.container}>
-      <Header />
-      <ChipsRow />
-      <Animated.View style={{ flex: 1, opacity: fadeList, transform: [{ translateY: slideList }] }}>
-        <FlatList
-          key={`cat-${cat}-${ids.length}`}
-          data={places}
-          extraData={cat + String(ids.length)}
-          keyExtractor={(p) => p.id}
-          renderItem={({ item }) => <Card item={item} />}
-          ListEmptyComponent={
-            <View style={styles.emptyWrap}>
-              <Text style={styles.emptyTxt}>You have no saves in this category.</Text>
-            </View>
-          }
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-        />
-      </Animated.View>
-    </View>
+    <ImageBackground source={BACKGROUND_IMAGE} style={styles.background} resizeMode="cover">
+      <View style={styles.overlayScreen}>
+        <Header />
+        <ChipsRow />
+        <Animated.View style={{ flex: 1, opacity: fadeList, transform: [{ translateY: slideList }] }}>
+          <FlatList
+            key={`cat-${cat}-${ids.length}`}
+            data={places}
+            extraData={cat + String(ids.length)}
+            keyExtractor={(p) => p.id}
+            renderItem={({ item }) => <Card item={item} />}
+            ListEmptyComponent={
+              <View style={styles.emptyWrap}>
+                <Text style={styles.emptyTxt}>You have no saves in this category.</Text>
+              </View>
+            }
+            contentContainerStyle={styles.listContent}
+            showsVerticalScrollIndicator={false}
+          />
+        </Animated.View>
+      </View>
+    </ImageBackground>
   );
 };
 
@@ -186,7 +190,8 @@ export default SavedPlacesMenuScreen;
 const RADIUS = 16;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0B1020' },
+  background: { flex: 1, width: '100%', height: '100%' },
+  overlayScreen: { flex: 1, backgroundColor: 'rgba(11, 16, 32, 0.7)' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -226,7 +231,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#435065',
-    backgroundColor: '#0B1020',
+    backgroundColor: 'rgba(11, 16, 32, 0.7)',
     justifyContent: 'center',
     alignSelf: 'flex-start',
     marginRight: 8,
@@ -238,7 +243,7 @@ const styles = StyleSheet.create({
   emptyWrap: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   emptyTxt: { color: 'rgba(255,255,255,0.95)', fontSize: 18, textAlign: 'center' },
   card: {
-    backgroundColor: '#2C323B',
+    backgroundColor: 'rgba(44, 50, 59, 0.8)',
     borderRadius: RADIUS,
     overflow: 'hidden',
     marginTop: 12,
@@ -251,7 +256,7 @@ const styles = StyleSheet.create({
     left: 12,
     right: 12,
     bottom: 12,
-    backgroundColor: 'rgba(0,0,0,0.35)',
+    backgroundColor: 'rgba(0,0,0,0.5)',
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 12,

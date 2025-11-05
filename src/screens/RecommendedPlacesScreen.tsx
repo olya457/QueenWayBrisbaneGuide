@@ -1,13 +1,14 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  FlatList,
   Image,
   Pressable,
   Animated,
   Easing,
+  FlatList,
+  ImageBackground,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
@@ -26,6 +27,7 @@ type Place = {
 
 type CategoryKey = 'CITY' | 'NATURE' | 'WILD';
 
+const BG = require('../assets/background.png');
 const GUIDE = require('../assets/onb_man_3.png');
 const LOGO = require('../assets/logo.png');
 
@@ -158,16 +160,38 @@ const RecommendedPlacesScreen: React.FC<Props> = ({ navigation }) => {
     fadeHeader.setValue(0);
     slideHeader.setValue(-8);
     Animated.parallel([
-      Animated.timing(fadeHeader, { toValue: 1, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-      Animated.timing(slideHeader, { toValue: 0, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      Animated.timing(fadeHeader, {
+        toValue: 1,
+        duration: 260,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideHeader, {
+        toValue: 0,
+        duration: 260,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
     ]).start();
   };
 
   const runContentIn = () => {
     fadeContent.setValue(0);
     slideContent.setValue(8);
-    Animated.timing(fadeContent, { toValue: 1, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
-    Animated.timing(slideContent, { toValue: 0, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+    Animated.parallel([
+      Animated.timing(fadeContent, {
+        toValue: 1,
+        duration: 260,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideContent, {
+        toValue: 0,
+        duration: 260,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+    ]).start();
   };
 
   useEffect(() => {
@@ -181,30 +205,42 @@ const RecommendedPlacesScreen: React.FC<Props> = ({ navigation }) => {
   }, [selected]);
 
   const HeaderBar = () => (
-    <Animated.View style={[styles.header, { opacity: fadeHeader, transform: [{ translateY: slideHeader }] }]}>
+    <Animated.View
+      style={[
+        styles.header,
+        { opacity: fadeHeader, transform: [{ translateY: slideHeader }] },
+      ]}
+    >
       <Pressable
         onPress={() => (selected ? setSelected(null) : navigation.goBack())}
         style={styles.back}
       >
         <Text style={styles.backTxt}>{selected ? '‹' : '≡'}</Text>
       </Pressable>
+
       <View style={styles.titlePill}>
         <Text style={styles.titlePillTxt}>
-          {selected ? categories.find(c => c.key === selected)?.label : 'Recommended places'}
+          {selected
+            ? categories.find((c) => c.key === selected)?.label
+            : 'Recommended places'}
         </Text>
       </View>
+
       <Image source={LOGO} style={styles.logoImg} resizeMode="contain" />
     </Animated.View>
   );
 
   const CategoryPicker = () => (
-    <Animated.View style={{ opacity: fadeContent, transform: [{ translateY: slideContent }] }}>
+    <Animated.View
+      style={{ opacity: fadeContent, transform: [{ translateY: slideContent }] }}
+    >
       <View style={styles.pickWrap}>
         <View style={styles.guideCard}>
           <Image source={GUIDE} style={styles.guideImg} resizeMode="contain" />
           <Text style={styles.guideText}>Choose a category</Text>
         </View>
-        {categories.map(c => (
+
+        {categories.map((c) => (
           <Pressable
             key={c.key}
             onPress={() => setSelected(c.key)}
@@ -218,7 +254,9 @@ const RecommendedPlacesScreen: React.FC<Props> = ({ navigation }) => {
   );
 
   const PlaceCard = ({ item }: { item: Place }) => (
-    <Animated.View style={{ opacity: fadeContent, transform: [{ translateY: slideContent }] }}>
+    <Animated.View
+      style={{ opacity: fadeContent, transform: [{ translateY: slideContent }] }}
+    >
       <Pressable
         onPress={() => navigation.navigate('PlaceDetail', { id: item.id })}
         style={({ pressed }) => [styles.card, pressed && { opacity: 0.96 }]}
@@ -226,9 +264,14 @@ const RecommendedPlacesScreen: React.FC<Props> = ({ navigation }) => {
         <Image source={item.image} style={styles.cardImg} resizeMode="cover" />
         <View style={styles.cardOverlay}>
           <View style={{ flex: 1 }}>
-            <Text numberOfLines={1} style={styles.cardTitle}>{item.title}</Text>
-            <Text numberOfLines={1} style={styles.cardCoord}>{item.coordsLabel}</Text>
+            <Text numberOfLines={1} style={styles.cardTitle}>
+              {item.title}
+            </Text>
+            <Text numberOfLines={1} style={styles.cardCoord}>
+              {item.coordsLabel}
+            </Text>
           </View>
+
           <View style={styles.goBtn}>
             <Text style={styles.goTxt}>›</Text>
           </View>
@@ -238,20 +281,29 @@ const RecommendedPlacesScreen: React.FC<Props> = ({ navigation }) => {
   );
 
   return (
-    <View style={styles.container}>
-      <HeaderBar />
-      {!selected ? (
-        <CategoryPicker />
-      ) : (
-        <Animated.FlatList
-          data={dataByCategory[selected]}
-          keyExtractor={(i) => i.id}
-          renderItem={({ item }) => <PlaceCard item={item} />}
-          contentContainerStyle={{ padding: 16, paddingBottom: 28 }}
-          style={{ opacity: fadeContent, transform: [{ translateY: slideContent }] as any }}
-          showsVerticalScrollIndicator={false}
-        />
-      )}
+    <View style={styles.root}>
+      <ImageBackground source={BG} style={styles.bg} imageStyle={styles.bgImg}>
+        <View style={styles.scrim} />
+
+        <View style={styles.container}>
+          <HeaderBar />
+          {!selected ? (
+            <CategoryPicker />
+          ) : (
+            <Animated.View
+              style={{ opacity: fadeContent, transform: [{ translateY: slideContent }] }}
+            >
+              <FlatList
+                data={dataByCategory[selected]}
+                keyExtractor={(i) => i.id}
+                renderItem={({ item }) => <PlaceCard item={item} />}
+                contentContainerStyle={{ padding: 16, paddingBottom: 28 }}
+                showsVerticalScrollIndicator={false}
+              />
+            </Animated.View>
+          )}
+        </View>
+      </ImageBackground>
     </View>
   );
 };
@@ -261,7 +313,18 @@ export default RecommendedPlacesScreen;
 const RADIUS = 18;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0B1020' },
+  root: { flex: 1, backgroundColor: '#000' },
+  bg: { flex: 1 },
+  bgImg: {
+    opacity: 0.9,
+  },
+  scrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(8,12,24,0.55)',
+  },
+
+  container: { flex: 1 },
+
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -274,53 +337,60 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: '#2C323B',
+    backgroundColor: 'rgba(44,50,59,0.9)',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(67,80,101,0.7)',
   },
   backTxt: { color: '#fff', fontSize: 22, fontWeight: '800', marginTop: -2 },
   titlePill: {
     flex: 1,
     height: 48,
     borderRadius: 14,
-    backgroundColor: '#2C323B',
+    backgroundColor: 'rgba(44,50,59,0.9)',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(67,80,101,0.7)',
   },
   titlePillTxt: { color: '#fff', fontWeight: '800', fontSize: 16 },
   logoImg: { width: 56, height: 36 },
+
   pickWrap: { paddingHorizontal: 16, paddingBottom: 28 },
   guideCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#2C323B',
+    backgroundColor: 'rgba(44,50,59,0.92)',
     borderRadius: RADIUS,
     paddingHorizontal: 18,
     paddingVertical: 18,
     minHeight: 104,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#435065',
+    borderColor: 'rgba(67,80,101,0.8)',
   },
   guideImg: { width: 72, height: 72, marginRight: 14 },
   guideText: { color: '#fff', fontWeight: '800', fontSize: 20 },
+
   catBtn: {
-    backgroundColor: '#2C323B',
+    backgroundColor: 'rgba(44,50,59,0.92)',
     borderRadius: RADIUS,
     paddingVertical: 20,
     paddingHorizontal: 20,
     marginTop: 14,
-    borderWidth: 2,
-    borderColor: 'transparent',
+    borderWidth: 1,
+    borderColor: 'rgba(67,80,101,0.8)',
   },
   catBtnTxt: { color: '#fff', fontSize: 18, fontWeight: '700' },
+
   card: {
-    backgroundColor: '#2C323B',
+    backgroundColor: 'rgba(44,50,59,0.92)',
     borderRadius: RADIUS,
     overflow: 'hidden',
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: '#435065',
+    borderColor: 'rgba(67,80,101,0.8)',
   },
   cardImg: { width: '100%', height: 180 },
   cardOverlay: {
@@ -338,6 +408,13 @@ const styles = StyleSheet.create({
   },
   cardTitle: { color: '#fff', fontWeight: '800', fontSize: 15 },
   cardCoord: { color: '#EAEFFB', opacity: 0.9, marginTop: 2, fontSize: 12 },
-  goBtn: { width: 36, height: 36, borderRadius: 12, backgroundColor: '#E8BA62', alignItems: 'center', justifyContent: 'center' },
+  goBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: '#E8BA62',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   goTxt: { color: '#1B1E23', fontSize: 20, fontWeight: '900', marginTop: -2 },
 });

@@ -1,4 +1,4 @@
-package com.queen.way.brisbane.guide
+package com.brisbanewaycityexplorer
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

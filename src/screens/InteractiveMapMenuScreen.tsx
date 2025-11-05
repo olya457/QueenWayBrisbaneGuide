@@ -9,6 +9,7 @@ import {
   Animated,
   Easing,
   Dimensions,
+  ImageBackground,
 } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE, Region } from 'react-native-maps';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -19,6 +20,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'InteractiveMapMenu'>;
 type CategoryKey = 'CITY' | 'NATURE' | 'WILD';
 
 const LOGO = require('../assets/logo.png');
+const BACKGROUND_IMAGE = require('../assets/background.png');
 
 const CATS = [
   { key: 'CITY' as CategoryKey, label: '🗿 City & Culture' },
@@ -150,83 +152,86 @@ const InteractiveMapMenuScreen: React.FC<Props> = ({ navigation }) => {
   );
 
   return (
-    <View style={styles.container}>
-      <Header />
-      <Chips />
-      <View style={{ height: 10 }} />
-      <View style={styles.mapWrap}>
-        <MapView
-          ref={mapRef}
-          provider={PROVIDER_GOOGLE}
-          style={StyleSheet.absoluteFill}
-          customMapStyle={DARK_MAP as any}
-          initialRegion={initialRegion}
-          onRegionChangeComplete={(r) => setRegion(r)}
-        >
-          {places.map((p) => (
-            <Marker
-              key={p.id}
-              coordinate={{ latitude: p.coords.lat, longitude: p.coords.lon }}
-              title={p.title}
-              description={p.coordsLabel}
-              onPress={() => {
-                setSelected(p);
-                focusOn(p);
-              }}
-            />
-          ))}
-        </MapView>
-
-        <Animated.View style={[styles.controls, { opacity: appear }]}>
-          <Pressable style={styles.ctrlBtn} onPress={() => zoom(0.65)}>
-            <Text style={styles.ctrlTxt}>＋</Text>
-          </Pressable>
-          <Pressable style={styles.ctrlBtn} onPress={() => zoom(1 / 0.65)}>
-            <Text style={styles.ctrlTxt}>－</Text>
-          </Pressable>
-          <Pressable style={[styles.ctrlBtn, styles.ctrlPrimary]} onPress={() => { setSelected(null); setRegion(initialRegion); mapRef.current?.animateToRegion(initialRegion, 350); }}>
-            <Text style={[styles.ctrlTxt, styles.ctrlTxtDark]}>◎</Text>
-          </Pressable>
-        </Animated.View>
-
-        {selected && (
-          <Animated.View
-            style={[
-              styles.preview,
-              {
-                transform: [{ translateY: previewY }],
-                opacity: previewOpacity,
-                left: 16,
-                right: 16,
-                bottom: 12,
-              },
-            ]}
+    <ImageBackground source={BACKGROUND_IMAGE} style={styles.background} resizeMode="cover">
+      <View style={styles.overlay}>
+        <Header />
+        <Chips />
+        <View style={{ height: 10 }} />
+        <View style={styles.mapWrap}>
+          <MapView
+            ref={mapRef}
+            provider={PROVIDER_GOOGLE}
+            style={StyleSheet.absoluteFill}
+            customMapStyle={DARK_MAP}
+            initialRegion={initialRegion}
+            onRegionChangeComplete={(r) => setRegion(r)}
           >
-            <Pressable style={styles.previewCard} onPress={() => navigation.navigate('PlaceDetail', { id: selected.id })}>
-              <Image source={selected.img} style={styles.previewImg} resizeMode="cover" />
-              <View style={styles.previewOverlay}>
-                <Text numberOfLines={2} style={styles.previewTitle}>{selected.title}</Text>
-              </View>
+            {places.map((p) => (
+              <Marker
+                key={p.id}
+                coordinate={{ latitude: p.coords.lat, longitude: p.coords.lon }}
+                title={p.title}
+                description={p.coordsLabel}
+                onPress={() => {
+                  setSelected(p);
+                  focusOn(p);
+                }}
+              />
+            ))}
+          </MapView>
+
+          <Animated.View style={[styles.controls, { opacity: appear }]}>
+            <Pressable style={styles.ctrlBtn} onPress={() => zoom(0.65)}>
+              <Text style={styles.ctrlTxt}>＋</Text>
             </Pressable>
-            <View style={styles.previewButtons}>
-              <Pressable style={styles.previewClose} onPress={() => setSelected(null)}>
-                <Text style={styles.closeTxt}>✕</Text>
-              </Pressable>
-              <Pressable style={styles.previewGo} onPress={() => navigation.navigate('PlaceDetail', { id: selected.id })}>
-                <Text style={styles.goTxt}>›</Text>
-              </Pressable>
-            </View>
+            <Pressable style={styles.ctrlBtn} onPress={() => zoom(1 / 0.65)}>
+              <Text style={styles.ctrlTxt}>－</Text>
+            </Pressable>
+            <Pressable style={[styles.ctrlBtn, styles.ctrlPrimary]} onPress={() => { setSelected(null); setRegion(initialRegion); mapRef.current?.animateToRegion(initialRegion, 350); }}>
+              <Text style={[styles.ctrlTxt, styles.ctrlTxtDark]}>◎</Text>
+            </Pressable>
           </Animated.View>
-        )}
+
+          {selected && (
+            <Animated.View
+              style={[
+                styles.preview,
+                {
+                  transform: [{ translateY: previewY }],
+                  opacity: previewOpacity,
+                  left: 16,
+                  right: 16,
+                  bottom: 12,
+                },
+              ]}
+            >
+              <Pressable style={styles.previewCard} onPress={() => navigation.navigate('PlaceDetail', { id: selected.id })}>
+                <Image source={selected.img} style={styles.previewImg} resizeMode="cover" />
+                <View style={styles.previewOverlay}>
+                  <Text numberOfLines={2} style={styles.previewTitle}>{selected.title}</Text>
+                </View>
+              </Pressable>
+              <View style={styles.previewButtons}>
+                <Pressable style={styles.previewClose} onPress={() => setSelected(null)}>
+                  <Text style={styles.closeTxt}>✕</Text>
+                </Pressable>
+                <Pressable style={styles.previewGo} onPress={() => navigation.navigate('PlaceDetail', { id: selected.id })}>
+                  <Text style={styles.goTxt}>›</Text>
+                </Pressable>
+              </View>
+            </Animated.View>
+          )}
+        </View>
       </View>
-    </View>
+    </ImageBackground>
   );
 };
 
 export default InteractiveMapMenuScreen;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0B1020' },
+  background: { flex: 1, width: '100%', height: '100%' },
+  overlay: { flex: 1, backgroundColor: 'rgba(11, 16, 32, 0.7)' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -267,7 +272,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#435065',
-    backgroundColor: '#0B1020',
+    backgroundColor: 'rgba(11, 16, 32, 0.7)',
     justifyContent: 'center',
     alignSelf: 'flex-start',
     marginRight: 10,
@@ -275,7 +280,7 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: '#2C323B', borderColor: '#E8BA62' },
   chipTxt: { color: '#EAEFFB', fontSize: 14 },
   chipTxtActive: { color: '#fff', fontWeight: '800' },
-  mapWrap: { flex: 1, position: 'relative', borderRadius: 0, overflow: 'hidden', backgroundColor: '#0B1020' },
+  mapWrap: { flex: 1, position: 'relative', borderRadius: 0, overflow: 'hidden', backgroundColor: 'transparent' },
   controls: { position: 'absolute', right: 16, top: 16, gap: 10 },
   ctrlBtn: {
     width: 44,
@@ -298,7 +303,7 @@ const styles = StyleSheet.create({
     left: 10,
     right: 10,
     bottom: 10,
-    backgroundColor: 'rgba(0,0,0,0.35)',
+    backgroundColor: 'rgba(0,0,0,0.5)',
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 8,

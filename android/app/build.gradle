@@ -77,9 +77,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.queen.way.brisbane.guide"
+    namespace "com.brisbanewaycityexplorer"
     defaultConfig {
-        applicationId "com.queen.way.brisbane.guide"
+        applicationId "com.brisbanewaycityexplorer"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
