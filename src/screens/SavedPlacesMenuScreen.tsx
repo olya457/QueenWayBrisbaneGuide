@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
   },
   titlePillTxt: { color: '#fff', fontWeight: '800', fontSize: 16 },
   logoImg: { width: 56, height: 36 },
-  chipsRow: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 6 },
+  chipsRow: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 2 },
   chip: {
     height: 36,
     paddingHorizontal: 12,
@@ -239,8 +239,8 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: '#2C323B', borderColor: '#E8BA62' },
   chipTxt: { color: '#EAEFFB', fontSize: 14 },
   chipTxtActive: { color: '#fff', fontWeight: '800' },
-  listContent: { paddingHorizontal: 16, paddingBottom: 20, flexGrow: 1, justifyContent: 'center' },
-  emptyWrap: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
+  listContent: { paddingHorizontal: 16, paddingBottom: 20, paddingTop: 4, flexGrow: 1 },
+  emptyWrap: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingTop: 8 },
   emptyTxt: { color: 'rgba(255,255,255,0.95)', fontSize: 18, textAlign: 'center' },
   card: {
     backgroundColor: 'rgba(44, 50, 59, 0.8)',

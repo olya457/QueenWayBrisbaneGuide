@@ -1,4 +1,4 @@
-package com.brisbanewaycityexplorer
+package com.discoverbrisbanesmartcityguide
 
 import android.app.Application
 import com.facebook.react.PackageList
